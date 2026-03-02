@@ -13,6 +13,7 @@ app.use(helmet());
 
 app.use("/api/auth", require("./routes/auth_routes"));
 app.use("/api/contacts", require("./routes/contact_routes"));
+app.use("/api/activities", require("./routes/activity_routes"));
 app.use(
   cors({
     origin: process.env.CLIENT_URL,

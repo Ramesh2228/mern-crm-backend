@@ -9,24 +9,16 @@ const {
   deleteContact,
 } = require("../controllers/contact_controller");
 
-const authMiddleware = require("../middleware/auth_middleware");
+const { protect } = require("../middleware/auth_middleware");
 
-// All routes protected
-router.use(authMiddleware);
+router.post("/",protect, createContact);
 
-// Create contact
-router.post("/", createContact);
+router.get("/", protect, getContacts);
 
-// Get all contacts (Pagination + Search)
-router.get("/", getContacts);
+router.get("/:id",protect, getSingleContact);
 
-// Get single contact
-router.get("/:id", getSingleContact);
+router.put("/:id",protect, updateContact);
 
-// Update contact
-router.put("/:id", updateContact);
-
-// Delete contact
-router.delete("/:id", deleteContact);
+router.delete("/:id",protect, deleteContact);
 
 module.exports = router;

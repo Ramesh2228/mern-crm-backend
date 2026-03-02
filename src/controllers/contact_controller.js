@@ -1,11 +1,15 @@
 const Contact = require("../models/contact_model");
-
-// ================= CREATE CONTACT =================
+const { logActivity } = require("../utils/activity_logs");
 exports.createContact = async (req, res) => {
   try {
     const contact = await Contact.create({
       ...req.body,
       user: req.user.id,
+    });
+ await logActivity({
+      user: req.user, // 🔥 Logged-in user
+      action: "Created",
+      target: `user ${contact.name}`,
     });
 
     res.status(201).json(contact);
@@ -14,7 +18,6 @@ exports.createContact = async (req, res) => {
   }
 };
 
-// ================= GET CONTACTS (Pagination + Search) =================
 exports.getContacts = async (req, res) => {
   try {
     const { page = 1, search = "",limit } = req.query;
@@ -46,7 +49,6 @@ exports.getContacts = async (req, res) => {
   }
 };
 
-// ================= GET SINGLE CONTACT =================
 exports.getSingleContact = async (req, res) => {
   try {
     const contact = await Contact.findOne({
@@ -64,7 +66,6 @@ exports.getSingleContact = async (req, res) => {
   }
 };
 
-// ================= UPDATE CONTACT =================
 exports.updateContact = async (req, res) => {
   try {
     const contact = await Contact.findOneAndUpdate(
@@ -76,6 +77,11 @@ exports.updateContact = async (req, res) => {
     if (!contact) {
       return res.status(404).json({ message: "Contact not found" });
     }
+ await logActivity({
+      user: req.user, // 🔥 Logged-in user
+      action: "updated",
+      target: `user ${contact.name}`,
+    });
 
     res.json(contact);
   } catch (error) {
@@ -83,20 +89,30 @@ exports.updateContact = async (req, res) => {
   }
 };
 
-// ================= DELETE CONTACT =================
 exports.deleteContact = async (req, res) => {
   try {
-    const contact = await Contact.findOneAndDelete({
-      _id: req.params.id,
-      user: req.user.id,
-    });
+    console.log("USER:", req.user);
+
+    const contact = await Contact.findById(req.params.id);
+
+    console.log("CONTACT:", contact);
 
     if (!contact) {
       return res.status(404).json({ message: "Contact not found" });
     }
 
+    await logActivity({
+      user: req.user,
+      action: "deleted",
+      target: `contact ${contact.name}`,
+    });
+
+    await contact.deleteOne();
+
     res.json({ message: "Contact deleted successfully" });
+
   } catch (error) {
-    res.status(500).json({ message: "Server error" });
+    console.log("DELETE ERROR:", error);
+    res.status(500).json({ message: error.message });
   }
 };
